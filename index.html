@@ -94,9 +94,10 @@ const config={apiKey:'PASTE_API_KEY',authDomain:'PASTE_PROJECT.firebaseapp.com',
 let auth;
 if(window.firebase&&!config.apiKey.startsWith('PASTE')){firebase.initializeApp(config);auth=firebase.auth();auth.onAuthStateChanged(u=>{user=u;$('who').textContent=u?u.displayName||u.email:'';show(u?'home':'auth')})}
 const fail=e=>$('amsg').textContent=e.code||'Error';
+const valid=n=>{const ok=(!n||$('name').value.trim())&&/^\S+@\S+\.\S+$/.test($('email').value.trim())&&$('pass').value.length>=6;$('amsg').textContent=ok?'':'⚠️ '+[n?T[2]:'',T[3],T[4]+' (6+)'].filter(Boolean).join(', ');return ok};
 const demo=()=>{$('who').textContent=($('name').value||$('email').value)+' (demo)';show('home')};
-$('up').onclick=()=>auth?auth.createUserWithEmailAndPassword($('email').value.trim(),$('pass').value).then(r=>r.user.updateProfile({displayName:$('name').value})).catch(fail):demo();
-$('in').onclick=()=>auth?auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value).catch(fail):demo();
+$('up').onclick=()=>!valid(1)?0:auth?auth.createUserWithEmailAndPassword($('email').value.trim(),$('pass').value).then(r=>r.user.updateProfile({displayName:$('name').value})).catch(fail):demo();
+$('in').onclick=()=>!valid(0)?0:auth?auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value).catch(fail):demo();
 $('forgot').onclick=()=>auth?.sendPasswordResetEmail($('email').value.trim()).then(()=>$('amsg').textContent='Email ✓').catch(fail);
 $('out').onclick=()=>auth?auth.signOut():show('auth');
 let sure;
